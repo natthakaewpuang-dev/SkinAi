@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skin AI วิเคราะห์สภาพผิว</title>
+
+<style>
+body{font-family:Arial;background:#e8f5e9;margin:0;}
+header{background:#1b5e20;color:white;text-align:center;padding:15px;font-size:22px;}
+.container{max-width:1100px;margin:30px auto;background:white;padding:25px;border-radius:15px;}
+button{padding:8px 14px;background:#2e7d32;color:white;border:none;border-radius:8px;cursor:pointer;}
+button:hover{background:#1b5e20;}
+.page{display:none;}
+.active{display:block;}
+#preview{width:100%;max-height:300px;object-fit:cover;margin-top:15px;border-radius:10px;}
+.category-title{margin-top:25px;font-size:20px;font-weight:bold;color:#2e7d32;}
+.product{
+  display:flex;
+  gap:15px;
+  margin-top:15px;
+  padding:15px;
+  background:#f9f9f9;
+  border-radius:12px;
+  box-shadow:0 0 6px rgba(0,0,0,0.1);
+}
+.product img{
+  width:130px;
+  height:130px;
+  object-fit:cover;
+  border-radius:10px;
+}
+.product-info{flex:1;}
+.review-box{
+  background:#ffffff;
+  padding:6px;
+  margin-top:5px;
+  border-radius:6px;
+  font-size:13px;
+}
+.review-input{margin-top:8px;}
+.review-input input{padding:5px;width:65%;}
+footer{
+  background:#1b5e20;
+  color:white;
+  text-align:center;
+  padding:10px;
+  margin-top:30px;
+}
+</style>
+</head>
+
+<body>
+
+<header>Skin AI วิเคราะห์สภาพผิว</header>
+
+<div class="container">
+
+<!-- หน้าแรก -->
+<div id="page1" class="page active">
+
+<h2>อัปโหลดรูปเพื่อวิเคราะห์ผิวหน้า</h2>
+
+<div style="background:#c8e6c9;padding:12px;border-radius:10px;margin-bottom:10px;">
+⚠ กรุณาล้างหน้า 20–30 นาที ก่อนถ่ายรูป
+</div>
+
+<div style="background:#fff3cd;padding:12px;border-radius:10px;margin-bottom:15px;">
+⚠ AI นี้เพื่อการศึกษา ไม่ใช่การวินิจฉัยทางการแพทย์
+</div>
+
+<input type="file" id="upload" accept="image/*">
+<img id="preview">
+
+<br><br>
+<button id="analyzeBtn">วิเคราะห์เลย</button>
+
+</div>
+
+<!-- หน้าผลลัพธ์ -->
+<div id="page2" class="page">
+<h2 id="resultText"></h2>
+<div id="productSection"></div>
+<br>
+<button onclick="goHome()">⬅ กลับหน้าแรก</button>
+</div>
+
+</div>
+
+<footer>โครงงาน Skin AI © 2026</footer>
+
+<script>
+const upload=document.getElementById("upload");
+const preview=document.getElementById("preview");
+const analyzeBtn=document.getElementById("analyzeBtn");
+const page1=document.getElementById("page1");
+const page2=document.getElementById("page2");
+const resultText=document.getElementById("resultText");
+const productSection=document.getElementById("productSection");
+
+upload.addEventListener("change",function(){
+ const file=upload.files[0];
+ if(file){
+  preview.src=URL.createObjectURL(file);
+ }
+});
+
+analyzeBtn.addEventListener("click",function(){
+ if(!upload.files[0]){alert("กรุณาอัปโหลดรูปก่อน");return;}
+ let oily=Math.random()>0.5;
+ if(oily){
+  resultText.innerText="🔵 ผลลัพธ์: ผิวมัน";
+  showProducts("oily");
+ }else{
+  resultText.innerText="🟢 ผลลัพธ์: ผิวแห้ง";
+  showProducts("dry");
+ }
+ page1.classList.remove("active");
+ page2.classList.add("active");
+});
+
+function goHome(){
+ page2.classList.remove("active");
+ page1.classList.add("active");
+}
+
+function addReview(id){
+ let input=document.getElementById("input-"+id);
+ let text=input.value;
+ if(text.trim()=="") return;
+ let box=document.getElementById("reviews-"+id);
+ let div=document.createElement("div");
+ div.className="review-box";
+ div.innerText="⭐ "+text;
+ box.appendChild(div);
+ input.value="";
+}
+
+function showProducts(type){
+
+const data={
+dry:{
+budget:[
+{id:"senka",name:"Senka Perfect Whip",img:"images/senka.jpg",desc:"โฟมล้างหน้าอ่อนโยน ไม่ทำให้ผิวแห้งตึง"},
+{id:"smoothe",name:"Smooth E Babyface Gel",img:"images/smoothe.jpg",desc:"เจลเติมความชุ่มชื้น ซึมไว"},
+{id:"ka",name:"KA UV Soft Cream",img:"images/ka_uv.jpg",desc:"กันแดดบางเบา ไม่หนักหน้า"},
+{id:"mizumi",name:"MizuMi CICA Gel",img:"images/mizumi_cica.jpg",desc:"เซรั่มเติมความชุ่มชื้นจาก 7-11"}
+],
+premium:[
+{id:"cerave",name:"CeraVe Hydrating Cleanser",img:"images/cerave_hydrating.jpg",desc:"ล้างสะอาดแต่ไม่ดึงความชุ่มชื้น"},
+{id:"kiehls",name:"Kiehl’s Ultra Facial Cream",img:"images/kiehls.jpg",desc:"ครีมเติมน้ำลึกสำหรับผิวแห้ง"},
+{id:"anessa",name:"Anessa Perfect UV",img:"images/anessa.jpg",desc:"กันแดดญี่ปุ่นปกป้องสูง"},
+{id:"anr",name:"Estée Lauder ANR",img:"images/anr.jpg",desc:"เซรั่มบำรุงเข้มข้นเพิ่มความชุ่มชื้น"}
+]
+},
+oily:{
+budget:[
+{id:"cathy",name:"Cathy Doll Acne Foam",img:"images/cathydoll.jpg",desc:"ลดความมันและสิ่งอุดตัน"},
+{id:"mizumi2",name:"MizuMi CICA Gel",img:"images/mizumi_cica.jpg",desc:"เจลบางเบา ไม่เพิ่มความมัน"},
+{id:"srichand",name:"Srichand Sunlution",img:"images/srichand.jpg",desc:"กันแดดไม่อุดตัน"},
+{id:"rojukiss",name:"Rojukiss Aloe Booster",img:"images/rojukiss.jpg",desc:"ปลอบผิวและคุมมัน"}
+],
+premium:[
+{id:"effaclar",name:"La Roche-Posay Effaclar",img:"images/effaclar.jpg",desc:"ล้างสะอาด คุมมันดี"},
+{id:"clinique",name:"Clinique Gel",img:"images/clinique_gel.jpg",desc:"เจลเบาสบาย ไม่มันเพิ่ม"},
+{id:"biore",name:"Biore UV Aqua Rich",img:"images/biore.jpg",desc:"กันแดดเนื้อบางมาก"},
+{id:"ordinary",name:"The Ordinary Niacinamide",img:"images/ordinary.jpg",desc:"คุมมันและกระชับรูขุมขน"}
+]
+}
+};
+
+productSection.innerHTML="";
+
+function render(title,items){
+ let html=`<div class="category-title">${title}</div>`;
+ items.forEach(p=>{
+  html+=`
+  <div class="product">
+    <img src="${p.img}">
+    <div class="product-info">
+      <b>${p.name}</b>
+      <p>${p.desc}</p>
+      <div id="reviews-${p.id}">
+        <div class="review-box">⭐ ใช้แล้วรู้สึกผิวดีขึ้น</div>
+        <div class="review-box">⭐ ซึมไว ไม่เหนอะหนะ</div>
+      </div>
+      <div class="review-input">
+        <input type="text" id="input-${p.id}" placeholder="เขียนรีวิวของคุณ">
+        <button onclick="addReview('${p.id}')">เพิ่มรีวิว</button>
+      </div>
+    </div>
+  </div>
+  `;
+ });
+ return html;
+}
+
+productSection.innerHTML+=render("💸 Budget",data[type].budget);
+productSection.innerHTML+=render("💎 Premium",data[type].premium);
+
+}
+</script>
+
+</body>
+</html
